@@ -1,7 +1,7 @@
 ---
 type: meta
 title: "Hot Cache"
-updated: 2026-07-09T00:00:00
+updated: 2026-07-09T05:30:00
 tags:
   - meta
   - hot-cache
@@ -34,7 +34,7 @@ Navigation: [[index]] | [[log]] | [[overview]]
 
 ## Plugin State
 
-- **Version**: 1.6.0 (a new skill was added this session; a minor version bump to 1.7.0 + release notes is a pending follow-up, not yet done)
+- **Version**: 1.7.0 (verified-loop skill shipped this cycle; plugin.json + marketplace.json synced, CHANGELOG [1.7.0] added, release notes at docs/releases/v1.7.0.md). No git tag created locally; user controls tag + push timing.
 - **Skills**: 12 (wiki, wiki-ingest, wiki-query, wiki-lint, wiki-fold, save, autoresearch, canvas, defuddle, obsidian-bases, obsidian-markdown, verified-loop)
 - **Agents**: 3 (wiki-ingest, wiki-lint, loop-verifier)
 - **Scripts**: `allocate-address.sh`, `tiling-check.py`, `boundary-score.py` (opt-in). verified-loop ships NO scripts by design.
@@ -49,5 +49,6 @@ Navigation: [[index]] | [[log]] | [[overview]]
 
 ## Active Threads
 
-- Work is on branch `claude/fable-5-loop-engineering-h6at8u`; a draft PR will be opened.
-- Pending follow-ups if desired: bump plugin.json + marketplace.json to 1.7.0 with release notes, and add a worked end-to-end example loop.
+- Work is on branch `claude/fable-5-loop-engineering-h6at8u`, draft PR #2 (open, mergeable-clean, no CI configured, no review comments). Session is subscribed to PR activity with a ~1h self check-in loop.
+- v1.7.0 release bookkeeping done this cycle: plugin.json + marketplace.json to 1.7.0, CHANGELOG [1.7.0], docs/releases/v1.7.0.md, README (12 skills, skills table, tree). No git tag created; user controls tag + push timing.
+- Remaining optional follow-up: a worked end-to-end example loop.

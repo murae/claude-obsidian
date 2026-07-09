@@ -25,6 +25,14 @@ Parse recent entries: `grep "^## \[" wiki/log.md | head -10`
 
 ---
 
+## [2026-07-09] release | v1.7.0 (verified-loop skill)
+- Type: release
+- Locations (modified): `.claude-plugin/plugin.json` + `.claude-plugin/marketplace.json` (1.6.0 to 1.7.0, description mentions verified-loop), `CHANGELOG.md` (new `[1.7.0]` entry), `README.md` (11 to 12 skills, skills table row, directory tree)
+- Locations (new): `docs/releases/v1.7.0.md` (Karpathy-style release notes, text-only, no image assets)
+- Scope: minor version bump for the verified-loop skill shipped earlier this session. Non-breaking; no existing skill or DragonScale mechanism changed. verified-loop ships no scripts by design.
+- Tags: no local git tag created (matches the prior v1.5.0/v1.5.1/v1.6.0 posture). User controls tag creation and push.
+- Verification: fact-check + convention-audit + adversarial-review workflows informed the skill; this entry covers the release metadata only.
+
 ## [2026-07-09] save | Loop Engineering concept + verified-loop skill
 - Type: concept + skill
 - Locations (new): `wiki/concepts/Loop Engineering.md` (address c-000003), `skills/verified-loop/SKILL.md`, `skills/verified-loop/references/loop.md`, `agents/loop-verifier.md`, `commands/verified-loop.md`

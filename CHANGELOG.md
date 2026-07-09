@@ -2,6 +2,25 @@
 
 All notable changes to claude-obsidian. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [SemVer](https://semver.org/).
 
+## [1.7.0] - 2026-07-09
+
+### Added
+
+- **`verified-loop` skill** (`skills/verified-loop/SKILL.md` + `references/loop.md`): a closed, self-verifying task loop. The goal must reduce to a command that returns pass or fail (a concrete rubric is the explicit fallback). The loop acts, verifies with an independent subagent, and repeats until the goal passes or a hard iteration cap is hit. On the cap without a pass it declares the goal UNMET and stops; it never fabricates a pass or weakens the acceptance condition. Durable memory reuses the vault (`wiki/questions/Loop: <goal>.md` for Tried / Verified facts / Open, plus `log.md` and `hot.md`), with a local `MEMORY.md` fallback outside a vault.
+- **`loop-verifier` agent** (`agents/loop-verifier.md`): the independent verifier. Read-only tools (Read, Grep, Glob, Bash), no Write or Edit, so it cannot grade-by-doing or trip the auto-commit hook. It re-runs the acceptance command in a clean context and adversarially audits the diff for check-gaming (weakened or deleted tests, hardcoded outputs, loosened assertions, an edited acceptance command).
+- **`commands/verified-loop.md`**: thin `/verified-loop` slash-command wrapper.
+- **`wiki/concepts/Loop Engineering.md`** (address `c-000003`): the concept with provenance, following the vault's `[sourced]`/`[derived]`/`[conjecture]` discipline. It quarantines the source article's unverified claims (corrects Parameter Golf as OpenAI's challenge, flags the memory scores as unverified) while grounding the pattern in Anthropic's public guidance and the real `/goal` and Claude Managed Agents primitives.
+
+### Changed
+
+- `CLAUDE.md` Plugin Skills table, `skills/wiki/SKILL.md` Operations routing table and Community Footer skip list, `wiki/index.md`, `wiki/concepts/_index.md`, `wiki/log.md`, `wiki/hot.md`, and `.raw/.manifest.json` `address_map` updated for the new skill and concept page.
+- Version synced to 1.7.0 across `plugin.json` and `marketplace.json`.
+
+### Not in this release
+
+- No helper scripts for `verified-loop` by design (unlike the DragonScale mechanisms). It is a prompt-level harness plus the verifier agent.
+- Open-loop (exploratory) mode is documented in the concept page as future work; the skill ships closed-mode only.
+
 ## [1.6.0] - 2026-04-24
 
 ### Added (DragonScale Mechanism 4, opt-in)
