@@ -25,7 +25,14 @@ Parse recent entries: `grep "^## \[" wiki/log.md | head -10`
 
 ---
 
-## [2026-04-24] save | v1.6.0 public release notes (Teams, Karpathy-style)
+## [2026-07-09] save | Loop Engineering concept + verified-loop skill
+- Type: concept + skill
+- Locations (new): `wiki/concepts/Loop Engineering.md` (address c-000003), `skills/verified-loop/SKILL.md`, `skills/verified-loop/references/loop.md`, `agents/loop-verifier.md`, `commands/verified-loop.md`
+- From: distilling a machine-translated "loops with Fable 5" marketing article into a durable pattern + operational skill
+- Durable pattern extracted: verifiable goal (command returns pass/fail), doer does not judge (independent loop-verifier subagent), persistent memory (Tried / Verified facts / Open), honest failure (declare UNMET at the cap, never fake a pass), closed loop before open
+- Verification: groundwork workflow fact-checked the article. Fable 5, Claude Code /goal, and Claude Managed Agents confirmed real [sourced]. Corrections filed: Parameter Golf is OpenAI's challenge (misattributed), memory scores 0.839/0.700/0.364 unverified, the 73% figure reframed. Design critique resolved 3 must-fixes (command-vs-rubric, concrete verifier agent, honest-failure contract)
+- Wiring: CLAUDE.md Plugin Skills table, wiki router Operations table + footer skip list, index.md (Total pages 34 to 35), concepts/_index.md, .raw/.manifest.json address_map
+- Key finding: the loop-engineering framing is defensible and matches Anthropic public guidance, but the source article's specific numbers are unreliable and are quarantined in the concept page, not built against
 - Type: release doc + visual assets
 - Locations (new): `docs/releases/v1.6.0.md` (346 lines, 6 sections, Karpathy-style prose), `wiki/meta/dragonscale-mechanism-overview.svg` (4-mechanism diagram with shared .vault-meta/ gate), `wiki/meta/dragonscale-6-test-flow.svg` (validation timeline), `wiki/meta/dragonscale-frontier-graph.svg` (M4 candidate + 3 filed pages)
 - Locations (modified): `wiki/meta/2026-04-24-v1.6.0-release-session.md` (cross-reference added pointing to public release notes)

@@ -1,7 +1,7 @@
 ---
 type: meta
 title: "Concepts Index"
-updated: 2026-04-07
+updated: 2026-07-09
 tags:
   - meta
   - index
@@ -37,6 +37,12 @@ All concept pages — ideas, patterns, and frameworks extracted from sources.
 - [[Persistent Wiki Artifact]]: durable Markdown page as the LLM's memory object (developing)
 - [[Source-First Synthesis]]: provenance discipline for LLM wiki layers (developing)
 - [[Query-Time Retrieval]]: query synthesis with citations, complementary to Obsidian search (developing)
+
+---
+
+## Agent Engineering
+
+- [[Loop Engineering]]: design a verifiable feedback loop (act, verify, repeat) with an independent verifier and persistent memory, instead of hand-tuning one prompt; shipped as the verified-loop skill (developing)
 
 ---
 

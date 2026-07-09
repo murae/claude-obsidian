@@ -57,6 +57,7 @@ Do NOT read the wiki for general coding questions or things already in this proj
 | `/save` | File the current conversation as a structured wiki note |
 | `/autoresearch [topic]` | Autonomous research loop: search, fetch, synthesize, file |
 | `/canvas` | Visual layer: add images, PDFs, notes to Obsidian canvas |
+| `/verified-loop [goal]` | Closed self-verifying loop: act, verify with an independent subagent, repeat until a verifiable goal passes |
 
 ## MCP (Optional)
 
