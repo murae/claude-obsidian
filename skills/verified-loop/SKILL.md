@@ -55,14 +55,19 @@ Memory is the difference between an agent that starts from zero every day and on
 
 Run this cycle. Keep yourself out of the middle of it.
 
+Before the first iteration, capture the base commit so the verifier can audit exactly what changed: `base=$(git rev-parse HEAD)`.
+
 ```
 until (verifier returns PASS) or (iteration cap reached) or (budget exhausted):
   1. PLAN   read memory + context, decide the next concrete change
   2. ACT    make the change (edit code, run the training step, write the draft)
   3. VERIFY dispatch the loop-verifier subagent (see rule 4). Do NOT grade your own work.
-  4. LEARN  on FAIL: record why in memory (Tried), read the verifier's feedback, plan the next
-            iteration from that feedback. On PASS: exit the loop.
+  4. LEARN  on FAIL: note why in your working Tried list (persist to durable memory at step 6,
+            not mid-loop), read the verifier's feedback, plan the next iteration from it.
+            On PASS: exit the loop.
 ```
+
+Keep durable memory writes out of the loop body. Writing to `wiki/` mid-loop auto-commits (repo hook) and advances HEAD, which pollutes the diff the verifier audits. Hold the Tried notes in context and persist them once at step 6.
 
 Take real steps between checks. The biggest wins tend to come from structural changes, not from nudging the same constant twenty times. When a line of attack keeps failing verification, change the approach, do not repeat it.
 
@@ -72,7 +77,7 @@ Take real steps between checks. The biggest wins tend to come from structural ch
 
 Models grade their own work too kindly. After an iteration, you MUST hand verification to an independent context.
 
-Dispatch the `loop-verifier` subagent (via the Task tool). Give it: the acceptance condition, the rubric if any, and what changed this iteration (a diff range like `git diff <base>..HEAD`, or the list of files touched). It runs in its own context with Read and Bash only. It re-runs the acceptance command itself, audits the diff for check-gaming (weakened tests, hardcoded outputs, skipped assertions, an edited acceptance command), and returns PASS or FAIL with evidence.
+Dispatch the `loop-verifier` subagent (via the Task tool). Give it: the acceptance condition, the rubric if any, and exactly what changed this iteration: the diff against the base you captured (`git diff <base>` for uncommitted work, or `git diff <base>..HEAD` if you commit per iteration), scoped to the code paths and excluding any `wiki/` memory pages. It runs with read-only tools (Read, Grep, Glob, Bash), no Write or Edit. It re-runs the acceptance command itself, audits the diff for check-gaming (weakened tests, hardcoded outputs, skipped assertions, an edited acceptance command), and returns PASS or FAIL with evidence.
 
 - Treat its verdict as the loop's stop signal. You do not overrule a FAIL by re-reading your own output.
 - The verifier has no Write tool on purpose. It judges, it does not fix. Fixing is your next iteration.

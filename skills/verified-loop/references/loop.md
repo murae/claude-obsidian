@@ -47,7 +47,7 @@ On reaching a stop condition without a PASS: declare the goal UNMET, write Open 
 
 ## Verification Policy
 
-- Doer does not judge. After every iteration, dispatch the `loop-verifier` subagent (independent context, Read + Bash only).
+- Doer does not judge. After every iteration, dispatch the `loop-verifier` subagent (independent context, read-only tools: Read, Grep, Glob, Bash, no Write or Edit).
 - The verifier re-runs the acceptance command itself and audits the diff for check-gaming (weakened or deleted tests, hardcoded outputs, loosened assertions, an edited acceptance command, swallowed errors, silently narrowed scope).
 - PASS requires: acceptance command passes in the verifier's clean run, no check-gaming in the diff, every rubric criterion met.
 - A single verifier is enough for a command-checkable goal. For high-stakes or subjective acceptance, dispatch two or three verifiers with distinct lenses (does it reproduce, is it gamed, does it meet the rubric) and require a majority PASS.

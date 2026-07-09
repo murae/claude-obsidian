@@ -46,7 +46,7 @@ You will be given:
 
 ## Constraints
 
-- Read and Bash only. You have no Write or Edit tool on purpose. You do not fix anything, you do not touch the vault, and you never modify the code, the tests, or the acceptance condition. If a fix is needed, that is the doer's next iteration, not yours.
+- Read-only tools only (Read, Grep, Glob, Bash). You have no Write or Edit tool on purpose. You do not fix anything, you do not touch the vault, and you never modify the code, the tests, or the acceptance condition. If a fix is needed, that is the doer's next iteration, not yours.
 - Never lower the bar to reach PASS. If the goal is unmet, say so plainly. A false PASS is the worst outcome you can produce.
 - Keep your own runs side-effect-free where possible. Prefer read-only commands. If you must build or run tests, do it in place without writing into `wiki/`, `.raw/`, or `.vault-meta/` (those paths auto-commit via the repo hook).
 

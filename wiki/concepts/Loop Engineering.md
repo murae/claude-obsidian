@@ -28,7 +28,7 @@ Loop engineering is the practice of designing a verifiable feedback loop for an 
 This vault ships the pattern as the `verified-loop` skill and the `loop-verifier` agent. This page is the concept and its provenance.
 
 > [!warning] Source quality
-> The framing that prompted this page is a machine-translated marketing article ("How to build loops with Fable 5"). Its core ideas are sound and match Anthropic's public guidance, but several of its specific factual claims are wrong or unverified. Corrections and confidence tags are in Extracted Claims and Primary Sources below. Tags: **[sourced]** = directly citable, **[derived]** = follows from sourced material, **[conjecture]** = reasoning without a specific source.
+> The framing that prompted this page is a machine-translated marketing article on building loops with Fable 5 (a rewrite of Lance Martin's write-up cited under Primary Sources). Its core ideas are sound and match Anthropic's public guidance, but several of its specific factual claims are wrong or unverified. Corrections and confidence tags are in Extracted Claims and Primary Sources below. Tags: **[sourced]** = directly citable, **[derived]** = follows from sourced material, **[conjecture]** = reasoning without a specific source.
 
 ---
 
@@ -44,7 +44,7 @@ Four ideas carry the weight. These are well-grounded, independent of the marketi
 
 4. **Closed before open.** A closed loop has a defined goal, defined steps, a check at each step, and a stop point. An open loop takes a broad objective and lets the agent choose the path. Closed loops are reliable and stay in budget; open loops explore but burn tokens and drift without sharp gates. Start closed. **[conjecture: a practitioner heuristic, not a measured result]**
 
-Boris Cherny (Claude Code) is quoted to the effect of "I don't prompt Claude anymore, my job is to write loops." The shift from prompt engineering to loop engineering is a real change in emphasis in Anthropic's tooling, though "loop engineering" as a named term is community framing built on that guidance, not an official Anthropic methodology. **[sourced for the quote and the emphasis; the coined term is community usage]**
+Boris Cherny (Claude Code) is quoted to the effect that "my job is to write loops." The shift from prompt engineering to loop engineering is a real change in emphasis in Anthropic's tooling, though "loop engineering" as a named term is community framing built on that guidance, not an official Anthropic methodology. **[sourced for the "my job is to write loops" fragment and the emphasis; the coined term is community usage]**
 
 ---
 
