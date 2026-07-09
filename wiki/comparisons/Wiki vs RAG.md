@@ -12,7 +12,7 @@ dimensions:
   - "Scale limit"
 verdict: "Wiki wins at <1000 pages. RAG wins at enterprise scale."
 created: 2026-04-07
-updated: 2026-04-07
+updated: 2026-07-09
 tags:
   - comparison
   - llm-wiki
@@ -23,7 +23,8 @@ related:
   - "[[Compounding Knowledge]]"
   - "[[index]]"
   - "[[How does the LLM Wiki pattern work]]"
-sources: []
+sources:
+  - "[[llm-wiki-field-notes-karpathy]]"
 ---
 
 # Wiki vs RAG
@@ -53,4 +54,4 @@ Both approaches let you query a large document collection. They differ fundament
 
 The sweet spot: run the wiki pattern for active research (where things are being added, synthesized, and connected), then export to a vector store if the collection grows beyond the index threshold.
 
-(Source: [[LLM Wiki Pattern]], [[Compounding Knowledge]])
+(Source: [[LLM Wiki Pattern]], [[Compounding Knowledge]], [[llm-wiki-field-notes-karpathy]] Rule IV "Compile, Don't Retrieve")

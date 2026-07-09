@@ -2,8 +2,36 @@
   "version": 1,
   "created": "2026-04-23",
   "description": "Ingest delta tracker and address map for the claude-obsidian vault. Do not hand-edit; wiki-ingest maintains this.",
-  "sources": {},
+  "sources": {
+    ".raw/images/llm-wiki-field-notes-karpathy-2026-07-09.md": {
+      "hash": "bb327bc21f3426cfcea30a3d4091341625e07d4ab1945f65713045d6858b1872",
+      "ingested_at": "2026-07-09",
+      "pages_created": ["wiki/sources/llm-wiki-field-notes-karpathy.md"],
+      "pages_updated": [
+        "wiki/concepts/LLM Wiki Pattern.md",
+        "wiki/entities/Andrej Karpathy.md",
+        "wiki/concepts/Compounding Knowledge.md",
+        "wiki/concepts/Source-First Synthesis.md",
+        "wiki/concepts/Persistent Wiki Artifact.md",
+        "wiki/comparisons/Wiki vs RAG.md",
+        "wiki/sources/_index.md",
+        "wiki/index.md",
+        "wiki/log.md",
+        "wiki/hot.md"
+      ]
+    }
+  },
   "address_map": {
-    "wiki/concepts/DragonScale Memory.md": "c-000001"
+    "wiki/concepts/DragonScale Memory.md": "c-000001",
+    "wiki/sources/llm-wiki-field-notes-karpathy.md": "c-000003",
+    "wiki/子育て/子どものプロフィール.md": "c-000004",
+    "wiki/子育て/偏食と食事の困りごと.md": "c-000005",
+    "wiki/子育て/味覚の違和感（甘味を苦く感じる）.md": "c-000006",
+    "wiki/子育て/指示が通りにくい.md": "c-000007",
+    "wiki/子育て/発達特性の見立て.md": "c-000008",
+    "wiki/子育て/父親の関わり方と心のケア.md": "c-000009",
+    "wiki/子育て/相談先・支援リソース（鹿児島市）.md": "c-000010",
+    "wiki/子育て/遊びの工夫（探偵ごっこ）.md": "c-000011",
+    "wiki/子育て/就学申し送り書（担任への引き継ぎ）.md": "c-000012"
   }
 }

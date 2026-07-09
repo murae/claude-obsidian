@@ -1,7 +1,7 @@
 ---
 type: meta
 title: "Operation Log"
-updated: 2026-04-08
+updated: 2026-07-09
 tags:
   - meta
   - log
@@ -24,6 +24,14 @@ Entry format: `## [YYYY-MM-DD] operation | Title`
 Parse recent entries: `grep "^## \[" wiki/log.md | head -10`
 
 ---
+
+## [2026-07-09] ingest | LLM-WIKI.md: Field Notes (Karpathy)
+- Source: `.raw/images/llm-wiki-field-notes-karpathy-2026-07-09.md` (user-provided image, English transcription; immutable)
+- Summary: [[llm-wiki-field-notes-karpathy]] (address c-000003; English key claims + full Japanese translation 日本語全訳)
+- Pages created: [[llm-wiki-field-notes-karpathy]]
+- Pages updated: [[LLM Wiki Pattern]], [[Andrej Karpathy]], [[Compounding Knowledge]], [[Source-First Synthesis]], [[Persistent Wiki Artifact]], [[Wiki vs RAG]], [[sources/_index]], [[index]]
+- Key insight: This is the origin document (nine rules) for the pattern this vault implements. Rule IV ("Compile, Don't Retrieve") is the direct backing for [[Wiki vs RAG]] and [[Compounding Knowledge]]; Rules I–II back [[Source-First Synthesis]] and [[Persistent Wiki Artifact]].
+- No contradictions found: the field notes align with existing pages (they are the source those pages were paraphrasing via Karpathy's gist).
 
 ## [2026-04-24] save | v1.6.0 public release notes (Teams, Karpathy-style)
 - Type: release doc + visual assets

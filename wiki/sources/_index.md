@@ -1,7 +1,7 @@
 ---
 type: meta
 title: "Sources Index"
-updated: 2026-04-07
+updated: 2026-07-09
 tags:
   - meta
   - index
@@ -35,7 +35,7 @@ All source pages — summaries of ingested documents, transcripts, articles, and
 
 ## Papers
 
-<!-- Add paper source pages here -->
+- [[llm-wiki-field-notes-karpathy]] — 2026-07-09 取り込み | Karpathy「LLM-WIKI.md: Field Notes」（会議論文風の再フォーマット、9原則）。日本語全訳あり。`[[LLM Wiki Pattern]]`/`[[Andrej Karpathy]]`/`[[Wiki vs RAG]]` ほかと相互リンク
 
 ---
 

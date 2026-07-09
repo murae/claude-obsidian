@@ -1,7 +1,7 @@
 ---
 type: meta
 title: "Hot Cache"
-updated: 2026-04-24T13:10:00
+updated: 2026-07-09
 tags:
   - meta
   - hot-cache
@@ -19,6 +19,8 @@ related:
 Navigation: [[index]] | [[log]] | [[overview]]
 
 ## Last Updated
+
+2026-07-09: Two personal-use sessions on this vault. (1) New `子育て` domain (`wiki/子育て/`, index + 9 problem-based pages) organizing a parent's childcare worries from a Gemini chat; source at `.raw/2026-07-09-gemini-parenting-chat.md`; wired into `index.md` Domains; pushed to branch `claude/school-transition-handover-1mekmu`, draft PR #1. Sensitive personal/medical content about a minor, kept in the (private) repo. (2) Ingested Karpathy's "LLM-WIKI.md: Field Notes" from a user image: `.raw/images/llm-wiki-field-notes-karpathy-2026-07-09.md` (English source) + `wiki/sources/llm-wiki-field-notes-karpathy.md` (address c-000003, English claims + 日本語全訳). Linked into LLM Wiki Pattern, Andrej Karpathy, Compounding Knowledge, Source-First Synthesis, Persistent Wiki Artifact, Wiki vs RAG. Address counter advanced 3→4.
 
 2026-04-24 (late night): v1.6.0 public release notes shipped. `docs/releases/v1.6.0.md` (Karpathy-style, 346 lines) establishes the release-notes convention. Three original SVGs at `wiki/meta/dragonscale-{mechanism-overview,6-test-flow,frontier-graph}.svg` carry the visual load; Wikipedia dragon curve referenced by text link only (no binary vendoring). R4 codex verifier ACCEPT WITH FIXES, 3 wording fixes applied. User runs `gh release create v1.6.0 --notes-file docs/releases/v1.6.0.md` when ready. Commits `85515bb` (docs), plus wiki/meta/ auto-commits for SVGs.
 

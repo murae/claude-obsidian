@@ -2,18 +2,19 @@
 type: concept
 title: "Persistent Wiki Artifact"
 created: 2026-04-24
-updated: 2026-04-24
+updated: 2026-07-09
 tags:
   - llm-wiki
   - knowledge-management
   - agent-memory
 status: developing
 related:
-  - "[[How does the LLM Wiki pattern work?]]"
+  - "[[How does the LLM Wiki pattern work]]"
   - "[[LLM Wiki Pattern]]"
   - "[[Compounding Knowledge]]"
   - "[[Source-First Synthesis]]"
   - "[[Query-Time Retrieval]]"
+  - "[[llm-wiki-field-notes-karpathy]]"
 ---
 
 # Persistent Wiki Artifact
@@ -40,5 +41,6 @@ The selected question explains that an LLM Wiki compounds knowledge, but it does
 
 ## Primary Sources
 
+- [[llm-wiki-field-notes-karpathy]] — in-vault copy of Karpathy's field notes. Rule II ("Separate the Layers") makes the three-layer split explicit: `raw/` (you), `wiki/` (the model), schema file (both).
 - https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f
 - https://obsidian.md/help/links

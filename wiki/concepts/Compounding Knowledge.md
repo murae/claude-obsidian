@@ -7,7 +7,7 @@ aliases:
   - "Knowledge Compounding"
   - "Persistent Synthesis"
 created: 2026-04-07
-updated: 2026-04-07
+updated: 2026-07-09
 tags:
   - concept
   - knowledge-management
@@ -18,6 +18,7 @@ related:
   - "[[Andrej Karpathy]]"
   - "[[concepts/_index]]"
 sources:
+  - "[[llm-wiki-field-notes-karpathy]]"
 ---
 
 # Compounding Knowledge
@@ -67,3 +68,4 @@ One X user turned 383 scattered files and over 100 meeting transcripts into a co
 See [[LLM Wiki Pattern]] for the full architecture.
 See [[Hot Cache]] for the session context mechanism.
 See [[Andrej Karpathy]] for the origin of this framing.
+See [[llm-wiki-field-notes-karpathy]] (Rule IV): "Knowledge that is compiled compounds; knowledge that is retrieved is rediscovered."

@@ -5,7 +5,7 @@ entity_type: person
 role: "AI researcher, educator, founder"
 first_mentioned: "[[LLM Wiki Pattern]]"
 created: 2026-04-07
-updated: 2026-04-07
+updated: 2026-07-09
 tags:
   - entity
   - person
@@ -16,6 +16,7 @@ related:
   - "[[Compounding Knowledge]]"
   - "[[entities/_index]]"
 sources:
+  - "[[llm-wiki-field-notes-karpathy]]"
 ---
 
 # Andrej Karpathy
@@ -44,4 +45,5 @@ His framing: "The wiki is a persistent, compounding artifact. The cross-referenc
 
 - [[LLM Wiki Pattern]] — his core contribution to knowledge management
 - [[Compounding Knowledge]] — the central insight he articulated
+- [[llm-wiki-field-notes-karpathy]] — his field notes (nine rules) reformatted as a paper; the origin document for this vault's pattern
 - claude-obsidian plugin — this repo is a production implementation of his pattern

@@ -23,7 +23,7 @@ related:
 
 # Wiki Index
 
-Last updated: 2026-04-15 | Total pages: 34 | Sources ingested: 2
+Last updated: 2026-07-09 | Total pages: 57 | Sources ingested: 3
 
 Navigation: [[overview]] | [[log]] | [[hot]] | [[dashboard]] | [[Wiki Map]] | [[getting-started]]
 
@@ -63,6 +63,7 @@ Navigation: [[overview]] | [[log]] | [[hot]] | [[dashboard]] | [[Wiki Map]] | [[
 ## Sources
 
 - [[claude-obsidian-ecosystem-research]] — 2026-04-08 | web research across 16+ repos | 8 wiki pages created
+- [[llm-wiki-field-notes-karpathy]] — 2026-07-09 | Karpathy「LLM-WIKI.md: Field Notes」（9原則、日本語全訳あり）| linked into 6 existing pages
 
 ---
 
@@ -90,4 +91,4 @@ Navigation: [[overview]] | [[log]] | [[hot]] | [[dashboard]] | [[Wiki Map]] | [[
 
 ## Domains
 
-<!-- Add domain entries here after scaffold -->
+- [[子育て/_index|子育て]] — 息子（5歳半・4月から小学1年生）の子育ての悩みを問題別に整理（偏食・味覚・行動・発達・保護者のケア・相談先・就学申し送り）
