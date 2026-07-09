@@ -8,7 +8,7 @@ aliases:
   - "Karpathy Wiki"
   - "Persistent Wiki"
 created: 2026-04-07
-updated: 2026-04-07
+updated: 2026-07-09
 tags:
   - concept
   - knowledge-management
@@ -22,6 +22,7 @@ related:
   - "[[index]]"
   - "[[concepts/_index]]"
 sources:
+  - "[[llm-wiki-field-notes-karpathy]]"
 ---
 
 # LLM Wiki Pattern
@@ -95,3 +96,4 @@ At small scale (~100 sources, ~hundreds of pages), the index file is sufficient.
 See [[Compounding Knowledge]] for why the pattern produces more value over time.
 See [[Hot Cache]] for the session context optimization.
 See [[Andrej Karpathy]] for the pattern's origin.
+See [[llm-wiki-field-notes-karpathy]] for the nine field-note rules this pattern implements (sources immutable, separate the layers, compile don't retrieve, link everything, lint the knowledge, start small).

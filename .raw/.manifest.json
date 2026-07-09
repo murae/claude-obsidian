@@ -2,8 +2,27 @@
   "version": 1,
   "created": "2026-04-23",
   "description": "Ingest delta tracker and address map for the claude-obsidian vault. Do not hand-edit; wiki-ingest maintains this.",
-  "sources": {},
+  "sources": {
+    ".raw/images/llm-wiki-field-notes-karpathy-2026-07-09.md": {
+      "hash": "bb327bc21f3426cfcea30a3d4091341625e07d4ab1945f65713045d6858b1872",
+      "ingested_at": "2026-07-09",
+      "pages_created": ["wiki/sources/llm-wiki-field-notes-karpathy.md"],
+      "pages_updated": [
+        "wiki/concepts/LLM Wiki Pattern.md",
+        "wiki/entities/Andrej Karpathy.md",
+        "wiki/concepts/Compounding Knowledge.md",
+        "wiki/concepts/Source-First Synthesis.md",
+        "wiki/concepts/Persistent Wiki Artifact.md",
+        "wiki/comparisons/Wiki vs RAG.md",
+        "wiki/sources/_index.md",
+        "wiki/index.md",
+        "wiki/log.md",
+        "wiki/hot.md"
+      ]
+    }
+  },
   "address_map": {
-    "wiki/concepts/DragonScale Memory.md": "c-000001"
+    "wiki/concepts/DragonScale Memory.md": "c-000001",
+    "wiki/sources/llm-wiki-field-notes-karpathy.md": "c-000003"
   }
 }

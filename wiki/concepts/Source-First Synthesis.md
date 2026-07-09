@@ -2,7 +2,7 @@
 type: concept
 title: "Source-First Synthesis"
 created: 2026-04-24
-updated: 2026-04-24
+updated: 2026-07-09
 tags:
   - llm-wiki
   - synthesis
@@ -14,6 +14,7 @@ related:
   - "[[Compounding Knowledge]]"
   - "[[Persistent Wiki Artifact]]"
   - "[[Query-Time Retrieval]]"
+  - "[[llm-wiki-field-notes-karpathy]]"
 ---
 
 # Source-First Synthesis
@@ -38,5 +39,6 @@ Source-first synthesis is stricter than unsourced summarization. A new concept p
 
 ## Primary Sources
 
+- [[llm-wiki-field-notes-karpathy]] — in-vault copy of Karpathy's field notes. Rule I ("Sources Are Immutable") and Rule II ("Separate the Layers") state this provenance discipline directly: "If a source is wrong, add a correcting source; do not rewrite history."
 - https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f
 - https://arxiv.org/abs/2005.11401
