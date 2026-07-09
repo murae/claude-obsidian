@@ -90,4 +90,4 @@ Navigation: [[overview]] | [[log]] | [[hot]] | [[dashboard]] | [[Wiki Map]] | [[
 
 ## Domains
 
-<!-- Add domain entries here after scaffold -->
+- [[子育て/_index|子育て]] — 息子（5歳半・4月から小学1年生）の子育ての悩みを問題別に整理（偏食・味覚・行動・発達・保護者のケア・相談先・就学申し送り）
