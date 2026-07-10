@@ -1,0 +1,225 @@
+/* kabu-holdings — Kabuステーション風ダークテーマ */
+
+:root {
+  --bg: #101010;
+  --panel: #1b1b1b;
+  --panel2: #232323;
+  --border: #333;
+  --text: #e8e8e8;
+  --muted: #9a9a9a;
+  --accent: #3f66c4;
+}
+
+/* 騰落色 — 日本式 (上昇=赤 / 下落=緑)。.color-us で反転。 */
+.color-jp {
+  --up: #ff7070;
+  --down: #35d0a5;
+  --tile-up-bg: #45141f;
+  --tile-up-edge: #6d2233;
+  --tile-down-bg: #0d3830;
+  --tile-down-edge: #1a5c4e;
+}
+.color-us {
+  --up: #35d065;
+  --down: #ff7070;
+  --tile-up-bg: #0d3819;
+  --tile-up-edge: #1a5c2e;
+  --tile-down-bg: #45141f;
+  --tile-down-edge: #6d2233;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", Meiryo, system-ui, sans-serif;
+  font-size: 13px;
+}
+
+body { display: flex; flex-direction: column; }
+
+.num, .price, .updated, td.num, th.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- ヘッダー ---------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.brand { font-size: 15px; font-weight: 700; margin-right: 6px; }
+
+.tabs { display: flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+.tabs button {
+  background: var(--panel);
+  color: var(--muted);
+  border: none;
+  padding: 5px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.tabs.small button { padding: 3px 10px; font-size: 12px; }
+.tabs button + button { border-left: 1px solid var(--border); }
+.tabs button.active { background: var(--accent); color: #fff; }
+.tabs button:hover:not(.active) { background: var(--panel2); color: var(--text); }
+
+.spacer { flex: 1; }
+
+.conn {
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  background: #3a3a3a;
+  color: var(--muted);
+}
+.conn.push { background: #14452c; color: #7de6a8; }
+.conn.poll { background: #4a3d12; color: #eecf6d; }
+.conn.mock { background: #1d3a5c; color: #8ec3f5; }
+.conn.down { background: #521c1c; color: #ff9d9d; }
+
+.updated { color: var(--muted); font-size: 12px; min-width: 62px; text-align: right; }
+
+.btn {
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 5px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.btn:hover { background: #2e2e2e; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { filter: brightness(1.15); }
+
+/* ---------- エラーバナー ---------- */
+
+.banner {
+  background: #4a1717;
+  border-bottom: 1px solid #7a2b2b;
+  color: #ffb9b9;
+  padding: 8px 14px;
+  font-size: 12.5px;
+}
+.banner .hint { color: #d89090; margin-top: 3px; font-size: 11.5px; }
+
+/* ---------- メイン ---------- */
+
+main { flex: 1; overflow: auto; padding: 12px; }
+
+.empty { color: var(--muted); text-align: center; padding: 48px 0; font-size: 14px; }
+
+/* ---------- タイル (株価ボード) ---------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.tile {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 8px 10px;
+  background: var(--panel);
+  min-height: 108px;
+  display: flex;
+  flex-direction: column;
+}
+.tile.up { background: var(--tile-up-bg); border-color: var(--tile-up-edge); }
+.tile.down { background: var(--tile-down-bg); border-color: var(--tile-down-edge); }
+
+.tile .head { display: flex; justify-content: space-between; color: var(--muted); font-size: 11.5px; }
+.tile .head .code { color: var(--text); font-weight: 600; }
+.tile .name {
+  font-size: 12.5px;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile .price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+.tile .price { font-size: 26px; font-weight: 700; letter-spacing: .5px; }
+.tile .arrow { font-size: 16px; width: 18px; text-align: center; }
+.arrow.up { color: var(--up); }
+.arrow.down { color: var(--down); }
+.arrow.flat { color: var(--muted); }
+.tile .foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-top: auto;
+}
+
+.pos { color: var(--up); }
+.neg { color: var(--down); }
+.flat { color: var(--text); }
+
+/* 更新フラッシュ */
+@keyframes flashUp { 0% { background: color-mix(in srgb, var(--up) 34%, transparent); } 100% { background: transparent; } }
+@keyframes flashDown { 0% { background: color-mix(in srgb, var(--down) 34%, transparent); } 100% { background: transparent; } }
+.flash-up .price, td.flash-up { animation: flashUp .7s ease-out; }
+.flash-down .price, td.flash-down { animation: flashDown .7s ease-out; }
+
+/* ---------- リスト ---------- */
+
+.list-toolbar { display: flex; margin-bottom: 8px; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 3px; }
+
+table { border-collapse: collapse; width: 100%; white-space: nowrap; }
+
+#posTable th, #posTable td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #2a2a2a;
+  text-align: center;
+}
+#posTable th.left, #posTable td.left { text-align: left; }
+#posTable th.num, #posTable td.num { text-align: right; }
+
+#posTable thead th {
+  background: var(--panel2);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 12px;
+  position: sticky;
+  top: 0;
+  cursor: pointer;
+  user-select: none;
+}
+#posTable thead th:hover { color: var(--text); }
+#posTable thead th.sorted { color: var(--text); }
+
+#posTable tbody tr:hover { background: #202020; }
+
+.side-buy { color: var(--up); font-weight: 600; }
+.side-sell { color: var(--down); font-weight: 600; }
+
+/* ---------- 合計フッター ---------- */
+
+.totals {
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+  padding: 6px 12px;
+}
+.totals table { width: auto; min-width: 640px; }
+.totals th, .totals td { padding: 3px 18px 3px 0; font-size: 12.5px; }
+.totals thead th { color: var(--muted); font-weight: 600; text-align: right; }
+.totals thead th.left, .totals td.left { text-align: left; }
+.totals td.num, .totals th.num { text-align: right; }
+.totals td.label { color: var(--muted); }
