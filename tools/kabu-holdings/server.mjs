@@ -28,10 +28,10 @@ function parseArgs(argv) {
       case '--test': args.test = true; break;
       case '--poll': args.poll = true; break;
       case '--keep-register': args.keepRegister = true; break;
-      case '--port': args.port = Number(argv[++i]); break;
+      case '--port': args.port = intArg(argv[++i], args.port); break;
       case '--host': args.host = String(argv[++i]); break;
       case '--api-base': args.apiBase = String(argv[++i]); break;
-      case '--positions-interval': args.positionsInterval = Math.max(5, Number(argv[++i])); break;
+      case '--positions-interval': args.positionsInterval = Math.max(5, intArg(argv[++i], 30)); break;
       case '--help': case '-h':
         console.log(`使い方: node server.mjs [オプション]
   --port <n>                このサーバーのポート (既定 8710)
@@ -46,6 +46,12 @@ function parseArgs(argv) {
     }
   }
   return args;
+}
+
+// 数値オプションの検証 (NaN が Math.max を貫通して密ループになるのを防ぐ)
+function intArg(v, fallback) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
 }
 
 function loadDotEnv(dir) {
@@ -84,7 +90,7 @@ class KabusApi {
     // 新トークン発行は旧トークンを無効化するため、同時発行しないよう1つのPromiseに束ねる
     if (!this._tokenPromise) {
       this._tokenPromise = (async () => {
-        const res = await fetch(`${this.baseHttp}/token`, {
+        const res = await this.fetch(`${this.baseHttp}/token`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ APIPassword: this.password }),
@@ -100,17 +106,26 @@ class KabusApi {
     return this._tokenPromise;
   }
 
+  // 接続失敗 ("fetch failed") を、原因の分かるメッセージに変換する
+  async fetch(url, opts) {
+    try {
+      return await fetch(url, opts);
+    } catch (e) {
+      throw new ApiError(`kabusapi (${this.baseHttp}) に接続できません。Kabuステーションが起動しているか確認してください。`, 0, null);
+    }
+  }
+
   async request(pathname, { method = 'GET', body } = {}, allowRetry = true) {
     const token = await this.ensureToken();
     const headers = { 'X-API-KEY': token };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
-    const res = await fetch(`${this.baseHttp}${pathname}`, {
+    const res = await this.fetch(`${this.baseHttp}${pathname}`, {
       method, headers, body: body !== undefined ? JSON.stringify(body) : undefined,
     });
     if (res.status === 401 && allowRetry) {
-      // トークン失効 (Kabuステーション再起動・他アプリでの再発行) → 再取得して1回だけリトライ
-      this.token = null;
-      await this.ensureToken(true);
+      // トークン失効 (Kabuステーション再起動・他アプリでの再発行) → 再取得して1回だけリトライ。
+      // 並行リクエストが既に再発行済みならそれを使う (自分で再発行し直すと新トークンを無効化してしまう)
+      if (this.token === token) this.token = null;
       return this.request(pathname, { method, body }, false);
     }
     const data = await res.json().catch(() => null);
@@ -175,13 +190,16 @@ function num(v) { return typeof v === 'number' && Number.isFinite(v) ? v : null;
 const state = {
   positions: [],          // 正規化済み建玉
   positionsFetchedAt: null,
-  boards: new Map(),      // symbol -> {price, time, changeStatus, prevClose, change, changePer}
-  registered: [],         // 登録済み銘柄 ["6752@1", ...]
+  boards: new Map(),      // "symbol@exchange" -> {price, time, changeStatus, prevClose, change, changePer}
+  registered: [],         // 実際にPUSH登録した銘柄キー ["6752@1", ...] (上限50件)
   pushConnected: false,
   polling: false,
   lastError: null,
   mock: args.mock,
 };
+
+// 重複上場銘柄 (東証+名証など) が衝突しないよう、boardは銘柄コード+市場でキーにする
+const boardKeyOf = (p) => `${p.symbol}@${p.boardExchange}`;
 
 const sseClients = new Set();
 
@@ -214,7 +232,7 @@ function clearError() {
 // board 情報を建玉行にマージした、クライアント向けのペイロード
 function positionsPayload() {
   const rows = state.positions.map((p) => {
-    const b = state.boards.get(p.symbol);
+    const b = state.boards.get(boardKeyOf(p));
     return { ...p, board: b ?? null };
   });
   return { rows, fetchedAt: state.positionsFetchedAt };
@@ -224,28 +242,41 @@ function positionsPayload() {
 
 let api = null;
 
-async function refreshPositions() {
+// positionsLoop と POST /api/refresh・WS再接続からの並行呼び出しを1つの実行に束ねる
+let refreshInFlight = null;
+
+function refreshPositions() {
+  if (!refreshInFlight) {
+    refreshInFlight = doRefreshPositions().finally(() => { refreshInFlight = null; });
+  }
+  return refreshInFlight;
+}
+
+async function doRefreshPositions() {
   const raw = await api.positions(0);
   state.positions = normalizePositions(raw);
   state.positionsFetchedAt = new Date().toISOString();
 
-  // PUSH配信の対象銘柄を最新の建玉に合わせる
+  // PUSH配信の対象銘柄を最新の建玉に合わせる (上限50件)
   const symbols = [];
   const seen = new Set();
   for (const p of state.positions) {
-    const key = `${p.symbol}@${p.boardExchange}`;
+    const key = boardKeyOf(p);
     if (!seen.has(key)) { seen.add(key); symbols.push({ Symbol: p.symbol, Exchange: p.boardExchange }); }
   }
-  const keys = symbols.map((s) => `${s.Symbol}@${s.Exchange}`);
+  if (symbols.length > 50) {
+    console.warn(`[kabu-holdings] 銘柄が${symbols.length}件あります。PUSH配信の上限50件までを登録します (残りは30秒ごとの建玉再取得で更新)。`);
+  }
+  const registerList = symbols.slice(0, 50);
+  const keys = registerList.map((s) => `${s.Symbol}@${s.Exchange}`);
   if (keys.join(',') !== state.registered.join(',')) {
+    state.registered = []; // 途中で失敗したら次回の建玉取得で必ず再試行する
     if (!args.keepRegister) {
       await api.unregisterAll().catch((e) => console.warn('[kabu-holdings] unregister/all 失敗:', e.message));
     }
-    if (symbols.length > 50) {
-      console.warn(`[kabu-holdings] 銘柄が${symbols.length}件あります。PUSH配信の上限50件までを登録します。`);
-    }
-    if (symbols.length) await api.register(symbols.slice(0, 50));
+    if (registerList.length) await api.register(registerList);
     state.registered = keys;
+    pruneBoards(new Set(keys));
   }
 
   clearError();
@@ -253,10 +284,19 @@ async function refreshPositions() {
   broadcast('status', statusPayload());
 }
 
-function handleBoardMessage(msg) {
+// 登録から外れた銘柄の board は更新されず古くなる一方なので、キャッシュから捨てて
+// snapPrice (建玉取得時の現在値) ベースの表示に戻す
+function pruneBoards(liveKeys) {
+  for (const key of state.boards.keys()) {
+    if (!liveKeys.has(key)) state.boards.delete(key);
+  }
+}
+
+function handleBoardMessage(msg, fallbackKey = null) {
   if (!msg || msg.Symbol == null) return;
   const symbol = String(msg.Symbol);
-  const prev = state.boards.get(symbol);
+  const key = msg.Exchange != null ? `${symbol}@${boardExchangeOf(msg.Exchange)}` : (fallbackKey ?? `${symbol}@1`);
+  const prev = state.boards.get(key);
   const board = {
     price: num(msg.CurrentPrice) ?? prev?.price ?? null,
     time: msg.CurrentPriceTime ?? prev?.time ?? null,
@@ -265,8 +305,8 @@ function handleBoardMessage(msg) {
     change: num(msg.ChangePreviousClose) ?? prev?.change ?? null,
     changePer: num(msg.ChangePreviousClosePer) ?? prev?.changePer ?? null,
   };
-  state.boards.set(symbol, board);
-  broadcast('price', { symbol, ...board });
+  state.boards.set(key, board);
+  broadcast('price', { key, symbol, ...board });
 }
 
 // --- PUSH配信 (WebSocket) --------------------------------------
@@ -284,27 +324,37 @@ function connectPush() {
   try {
     ws = new WebSocket(`${api.baseWs}/websocket`);
   } catch (e) {
+    startPolling();
     scheduleReconnect();
     return;
   }
-  ws.onopen = () => {
-    wsRetryMs = 1000;
-    state.pushConnected = true;
-    stopPolling();
-    broadcast('status', statusPayload());
-    console.log('[kabu-holdings] PUSH配信に接続しました');
-  };
-  ws.onmessage = (ev) => {
-    try { handleBoardMessage(JSON.parse(ev.data)); } catch { /* 不正なメッセージは無視 */ }
-  };
-  ws.onclose = () => {
+  // 接続の確立に失敗した場合 (接続拒否など) は 'close' が発火せず 'error' のみになるため、
+  // 両方を同じ後始末に流し、二重実行はガードで防ぐ
+  let settled = false;
+  const onGone = () => {
+    if (settled) return;
+    settled = true;
     if (state.pushConnected) console.warn('[kabu-holdings] PUSH配信が切断されました。再接続します…');
     state.pushConnected = false;
     broadcast('status', statusPayload());
     startPolling(); // 再接続までの間もポーリングで更新を続ける
     scheduleReconnect();
   };
-  ws.onerror = () => { /* onclose が続けて呼ばれる */ };
+  ws.onopen = () => {
+    wsRetryMs = 1000;
+    state.pushConnected = true;
+    stopPolling();
+    broadcast('status', statusPayload());
+    console.log('[kabu-holdings] PUSH配信に接続しました');
+    // Kabuステーション再起動でAPI側の登録銘柄リストが消えていることがあるため、接続のたびに再登録する
+    state.registered = [];
+    refreshPositions().catch((e) => setError(e.message));
+  };
+  ws.onmessage = (ev) => {
+    try { handleBoardMessage(JSON.parse(ev.data)); } catch { /* 不正なメッセージは無視 */ }
+  };
+  ws.onclose = onGone;
+  ws.onerror = onGone;
 }
 
 function scheduleReconnect() {
@@ -317,6 +367,7 @@ function scheduleReconnect() {
 let pollTimer = null;
 let pollIndex = 0;
 let pollCooldownUntil = 0;
+let pollBusy = false;
 
 function startPolling() {
   if (pollTimer) return;
@@ -324,17 +375,23 @@ function startPolling() {
   broadcast('status', statusPayload());
   // 情報系のレート制限 (10リクエスト/秒ほど) に余裕を持たせ、300ms ごとに1銘柄ずつ巡回
   pollTimer = setInterval(async () => {
+    if (pollBusy || Date.now() < pollCooldownUntil) return; // 前のリクエストが遅延中は重ねない
     const keys = state.registered;
-    if (!keys.length || Date.now() < pollCooldownUntil) return;
+    if (!keys.length) return;
     const key = keys[pollIndex++ % keys.length];
     const [symbol, exchange] = key.split('@');
+    pollBusy = true;
+    const timer = pollTimer; // stopPolling 後に届いた古い応答でPUSHの価格を上書きしない
     try {
       const b = await api.board(symbol, exchange);
-      handleBoardMessage(b);
+      if (pollTimer !== timer) return;
+      handleBoardMessage(b, key);
       clearError();
     } catch (e) {
       if (e.status === 429) { pollCooldownUntil = Date.now() + 2000; return; } // スロットリング時は2秒休む
-      setError(e.message);
+      if (pollTimer === timer) setError(e.message);
+    } finally {
+      pollBusy = false;
     }
   }, 300);
 }
@@ -385,8 +442,27 @@ function sendJson(res, status, obj) {
   res.end(JSON.stringify(obj));
 }
 
+// DNSリバインディング対策: ループバック待ち受け (既定) のとき、Host がローカルを指す名前でなければ拒否する。
+// これがないと、攻撃者ドメインのDNSを127.0.0.1に向け替えることで外部サイトから保有情報を読み取れてしまう。
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+const isLoopbackBind = () => args.host === '127.0.0.1' || args.host === 'localhost' || args.host === '::1';
+
+function hostAllowed(hostHeader) {
+  if (!isLoopbackBind()) return true; // 明示的にLAN公開した場合はユーザーの判断に委ねる
+  const name = String(hostHeader ?? '').replace(/:\d+$/, '').toLowerCase();
+  return LOOPBACK_HOSTS.has(name);
+}
+
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`);
+  if (!hostAllowed(req.headers.host)) {
+    res.writeHead(403); res.end('Forbidden'); return;
+  }
+  let url;
+  try {
+    url = new URL(req.url, 'http://localhost');
+  } catch {
+    res.writeHead(400); res.end('Bad Request'); return; // 不正なURL ("//" など) でプロセスを落とさない
+  }
 
   if (url.pathname === '/api/stream') {
     res.writeHead(200, {
@@ -462,5 +538,9 @@ async function main() {
   positionsLoop();
   connectPush();
 }
+
+// 常駐ダッシュボードとして「例外で死なない」ことを優先する最終ガード
+process.on('uncaughtException', (e) => { console.error('[kabu-holdings] 予期しないエラー:', e); });
+process.on('unhandledRejection', (e) => { console.error('[kabu-holdings] 予期しない非同期エラー:', e); });
 
 main().catch((e) => { console.error('[kabu-holdings] 起動に失敗:', e); process.exit(1); });

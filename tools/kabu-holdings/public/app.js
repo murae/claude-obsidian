@@ -7,14 +7,14 @@
 
 const state = {
   rows: [],                 // サーバーから受け取った建玉 (個別)
-  boards: new Map(),        // symbol -> {price, time, changeStatus, prevClose, change, changePer}
+  boards: new Map(),        // "symbol@exchange" -> {price, time, changeStatus, prevClose, change, changePer}
   fetchedAt: null,
   product: localStorage.getItem('kabu.product') || 'all',   // all | stock | margin
   view: localStorage.getItem('kabu.view') || 'tiles',       // tiles | list
   agg: localStorage.getItem('kabu.agg') || 'agg',           // agg | individual
   sort: { key: 'symbol', dir: 1 },
   status: null,
-  flash: new Map(),         // symbol -> {dir: 1|-1, ts}
+  flash: new Map(),         // boardKey -> {dir: 1|-1, ts}
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -23,8 +23,12 @@ const $ = (sel) => document.querySelector(sel);
 
 const dirOf = (row) => (row.side === '売' ? -1 : 1);
 
+// 重複上場銘柄が混ざらないよう、boardはサーバーと同じ「銘柄@市場」キーで引く
+const boardKeyOf = (row) => `${row.symbol}@${row.boardExchange ?? 1}`;
+const boardOf = (row) => state.boards.get(boardKeyOf(row));
+
 function livePrice(row) {
-  return state.boards.get(row.symbol)?.price ?? row.snapPrice;
+  return boardOf(row)?.price ?? row.snapPrice;
 }
 
 // サーバー取得時点の評価値に、その後の値動き分を上乗せする
@@ -47,7 +51,7 @@ function livePLRate(row) {
 }
 
 function dayChange(row) {
-  const b = state.boards.get(row.symbol);
+  const b = boardOf(row);
   const lp = livePrice(row);
   if (b?.change != null) return b.change;
   if (b?.prevClose != null && lp != null) return lp - b.prevClose;
@@ -55,7 +59,7 @@ function dayChange(row) {
 }
 
 function dayChangePer(row) {
-  const b = state.boards.get(row.symbol);
+  const b = boardOf(row);
   if (b?.changePer != null) return b.changePer;
   const c = dayChange(row);
   return c != null && b?.prevClose ? (c / b.prevClose) * 100 : null;
@@ -76,19 +80,19 @@ function signClass(v) {
   return v > 0 ? 'pos' : v < 0 ? 'neg' : 'flat';
 }
 
-function arrowOf(symbol) {
-  const b = state.boards.get(symbol);
+function arrowOf(boardKey) {
+  const b = state.boards.get(boardKey);
   const st = b?.changeStatus;
   if (st === '0057') return { ch: '↑', cls: 'up' };
   if (st === '0058') return { ch: '↓', cls: 'down' };
   if (st === '0056') return { ch: '→', cls: 'flat' };
-  const f = state.flash.get(symbol);
+  const f = state.flash.get(boardKey);
   if (f) return f.dir > 0 ? { ch: '↑', cls: 'up' } : { ch: '↓', cls: 'down' };
   return { ch: '→', cls: 'flat' };
 }
 
-function timeOf(symbol) {
-  const t = state.boards.get(symbol)?.time;
+function timeOf(boardKey) {
+  const t = state.boards.get(boardKey)?.time;
   if (!t) return '';
   const d = new Date(t);
   return Number.isNaN(d.getTime()) ? '' : `${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -109,11 +113,11 @@ function filteredRows() {
   return state.rows.filter((r) => r.product === state.product);
 }
 
-// 一括表示: 商品×銘柄×売買 で合算し、単価は加重平均
+// 一括表示: 商品×銘柄×市場×売買 で合算し、単価は加重平均
 function aggregateRows(rows) {
   const groups = new Map();
   for (const r of rows) {
-    const key = `${r.product}|${r.symbol}|${r.side}`;
+    const key = `${r.product}|${boardKeyOf(r)}|${r.side}`;
     if (!groups.has(key)) {
       groups.set(key, { ...r, id: key, executionDay: null, _costSum: 0, _plSum: 0, _valSum: 0, _snapOk: true, qty: 0, holdQty: 0 });
     }
@@ -136,12 +140,13 @@ function aggregateRows(rows) {
   }));
 }
 
-// タイル: 銘柄ごとに合算 (売買・商品をまたいで損益を合計)
+// タイル: 銘柄(×市場)ごとに合算 (売買・商品をまたいで損益を合計)
 function tileGroups(rows) {
   const groups = new Map();
   for (const r of rows) {
-    if (!groups.has(r.symbol)) groups.set(r.symbol, { symbol: r.symbol, name: r.name, rows: [] });
-    groups.get(r.symbol).rows.push(r);
+    const key = boardKeyOf(r);
+    if (!groups.has(key)) groups.set(key, { key, symbol: r.symbol, name: r.name, rows: [] });
+    groups.get(key).rows.push(r);
   }
   return [...groups.values()].sort((a, b) => a.symbol.localeCompare(b.symbol, 'ja'));
 }
@@ -174,12 +179,12 @@ function renderTiles(rows) {
     const pl = g.rows.some((r) => livePL(r) == null) ? null : g.rows.reduce((s, r) => s + livePL(r), 0);
     const chg = dayChange(g.rows[0]);
     const chgPer = dayChangePer(g.rows[0]);
-    const arrow = arrowOf(symbol);
-    const f = state.flash.get(symbol);
+    const arrow = arrowOf(g.key);
+    const f = state.flash.get(g.key);
     const flashCls = f && now - f.ts < 700 ? (f.dir > 0 ? 'flash-up' : 'flash-down') : '';
     const tone = chg == null ? '' : chg > 0 ? 'up' : chg < 0 ? 'down' : '';
     return `<div class="tile ${tone} ${flashCls}" data-symbol="${esc(symbol)}">
-      <div class="head"><span class="code">${esc(symbol)}</span><span class="time">${timeOf(symbol)}</span></div>
+      <div class="head"><span class="code">${esc(symbol)}</span><span class="time">${timeOf(g.key)}</span></div>
       <div class="name" title="${esc(g.name)}">${esc(g.name)}</div>
       <div class="price-row">
         <span class="price">${fmt(lp)}</span>
@@ -230,8 +235,8 @@ function renderList(rows) {
     const chg = dayChange(r);
     const chgPer = dayChangePer(r);
     const rate = livePLRate(r);
-    const arrow = arrowOf(r.symbol);
-    const f = state.flash.get(r.symbol);
+    const arrow = arrowOf(boardKeyOf(r));
+    const f = state.flash.get(boardKeyOf(r));
     const flashCls = f && now - f.ts < 700 ? (f.dir > 0 ? 'flash-up' : 'flash-down') : '';
     return `<tr data-symbol="${esc(r.symbol)}">
       <td>${esc(r.symbol)}</td>
@@ -272,7 +277,7 @@ function renderTotals() {
     const plRate = pl != null && cost ? (pl / cost) * 100 : null;
     let dc = 0, dcBase = 0, dcOk = true;
     for (const r of rows) {
-      const b = state.boards.get(r.symbol);
+      const b = boardOf(r);
       const lp = livePrice(r);
       if (b?.prevClose == null || lp == null) { dcOk = false; break; }
       dc += (lp - b.prevClose) * r.qty * dirOf(r);
@@ -357,7 +362,7 @@ function exportCsv() {
       livePL(r) ?? '',
       rate == null ? '' : round(rate, 2),
       fmtDay(r.executionDay),
-      state.boards.get(r.symbol)?.time ?? '',
+      boardOf(r)?.time ?? '',
     ]);
   }
   // 先頭にBOMを付けるとExcelがUTF-8として開いてくれる
@@ -376,7 +381,9 @@ function exportCsv() {
 }
 
 function csvField(v) {
-  const s = String(v ?? '');
+  let s = String(v ?? '');
+  // Excel数式インジェクション対策: API由来の文字列が = + - @ 等で始まる場合は無害化する (数値列は対象外)
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
 }
 
@@ -433,8 +440,12 @@ function connect() {
     const data = JSON.parse(e.data);
     state.rows = data.rows.map(({ board, ...row }) => row);
     state.fetchedAt = data.fetchedAt;
+    // サーバー側キャッシュを正とする。board が無い銘柄はこちらのキャッシュも捨てる
+    // (サーバー再起動・登録替え後に、古い価格が新しい snapPrice より優先されるのを防ぐ)
     for (const r of data.rows) {
-      if (r.board) state.boards.set(r.symbol, r.board); // サーバー側キャッシュを正とする
+      const key = boardKeyOf(r);
+      if (r.board) state.boards.set(key, r.board);
+      else state.boards.delete(key);
     }
     markUpdated();
     scheduleRender();
@@ -442,11 +453,12 @@ function connect() {
 
   es.addEventListener('price', (e) => {
     const b = JSON.parse(e.data);
-    const prev = state.boards.get(b.symbol);
+    const key = b.key ?? `${b.symbol}@1`;
+    const prev = state.boards.get(key);
     if (prev?.price != null && b.price != null && b.price !== prev.price) {
-      state.flash.set(b.symbol, { dir: b.price > prev.price ? 1 : -1, ts: Date.now() });
+      state.flash.set(key, { dir: b.price > prev.price ? 1 : -1, ts: Date.now() });
     }
-    state.boards.set(b.symbol, b);
+    state.boards.set(key, b);
     markUpdated();
     scheduleRender();
   });

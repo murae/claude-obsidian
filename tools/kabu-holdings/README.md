@@ -59,7 +59,7 @@ node server.mjs --mock
 | `--poll` | PUSH配信を使わず REST ポーリングのみで更新 |
 | `--positions-interval <秒>` | 建玉一覧の再取得間隔（既定 30秒） |
 | `--keep-register` | 起動時に kabusapi の登録銘柄リストをクリアしない※ |
-| `--host <addr>` | バインド先（既定 127.0.0.1。**変更するとLAN内の他端末から口座情報が見えるため注意**） |
+| `--host <addr>` | バインド先（既定 127.0.0.1。**ローカル以外に変更すると Host ヘッダ検証も無効になり、LAN内の他端末から口座情報が見えるため注意**） |
 
 ※ 既定では起動時・銘柄変化時に `PUT /unregister/all` → `PUT /register` で登録銘柄リストを保有銘柄に揃えます。
 ほかの自作APIアプリで銘柄登録を使っている場合は `--keep-register` を付けてください（PUSH登録の上限は50銘柄）。

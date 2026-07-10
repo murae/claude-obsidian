@@ -15,8 +15,8 @@ const POSITIONS = [
   { ExecutionID: 'E20260703A04', AccountType: 4, Symbol: '6752', SymbolName: 'パナソニック　ホールディングス', Exchange: 1, ExchangeName: '東証プ', SecurityType: 1, ExecutionDay: 20260703, Price: 4424, LeavesQty: 200, HoldQty: 0, Side: '2', Expenses: 135, Commission: 0, CommissionTax: 0, ExpireDay: 20270108, MarginTradeType: 1 },
   { ExecutionID: 'E20260706A05', AccountType: 4, Symbol: '7014', SymbolName: '名村造船所', Exchange: 1, ExchangeName: '東証Ｓ', SecurityType: 1, ExecutionDay: 20260706, Price: 4270, LeavesQty: 200, HoldQty: 0, Side: '2', Expenses: 392, Commission: 0, CommissionTax: 0, ExpireDay: 20270108, MarginTradeType: 1 },
   { ExecutionID: 'E20260707A06', AccountType: 4, Symbol: '9962', SymbolName: 'ミスミグループ本社', Exchange: 1, ExchangeName: '東証プ', SecurityType: 1, ExecutionDay: 20260707, Price: 3976.55, LeavesQty: 200, HoldQty: 0, Side: '2', Expenses: 122, Commission: 0, CommissionTax: 0, ExpireDay: 20270108, MarginTradeType: 1 },
-  // 現物のデモ (合計が概ねスクリーンショットの現物合計に合うように)
-  { ExecutionID: 'E20260501A07', AccountType: 4, Symbol: '9432', SymbolName: '日本電信電話', Exchange: 1, ExchangeName: '東証プ', SecurityType: 1, ExecutionDay: 20260501, Price: 142.85, LeavesQty: 1500, HoldQty: 0, Side: '2', Expenses: 0, Commission: 0, CommissionTax: 0, ExpireDay: 0, MarginTradeType: null },
+  // 現物のデモ (実APIどおり ExecutionID/ExecutionDay/諸経費/期限系は null)
+  { ExecutionID: null, AccountType: 4, Symbol: '9432', SymbolName: '日本電信電話', Exchange: 1, ExchangeName: '東証プ', SecurityType: 1, ExecutionDay: null, Price: 142.85, LeavesQty: 1500, HoldQty: 0, Side: '2', Expenses: null, Commission: null, CommissionTax: null, ExpireDay: null, MarginTradeType: null },
 ];
 
 // symbol -> 時価状態 (前日終値はスクリーンショットの前日比%から逆算)
@@ -58,7 +58,7 @@ function positionsWithInfo() {
   return POSITIONS.map((p) => {
     const q = QUOTES.get(p.Symbol);
     const dir = p.Side === '1' ? -1 : 1;
-    const profitLoss = Math.round((q.price - p.Price) * p.LeavesQty * dir - p.Expenses);
+    const profitLoss = Math.round((q.price - p.Price) * p.LeavesQty * dir - (p.Expenses ?? 0));
     return {
       ...p,
       CurrentPrice: q.price,
@@ -119,16 +119,24 @@ function startTicker() {
 
 export function startMock({ port = 0 } = {}) {
   const server = http.createServer((req, res) => {
-    const url = new URL(req.url, 'http://localhost');
     const send = (status, obj) => {
       res.writeHead(status, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(obj));
     };
+    let url;
+    try {
+      url = new URL(req.url, 'http://localhost');
+    } catch {
+      return send(400, { Code: 4001001, Message: 'Bad Request' });
+    }
 
     let bodyChunks = [];
     req.on('data', (c) => bodyChunks.push(c));
     req.on('end', () => {
-      const body = bodyChunks.length ? JSON.parse(Buffer.concat(bodyChunks).toString() || '{}') : {};
+      let body = {};
+      try {
+        body = bodyChunks.length ? JSON.parse(Buffer.concat(bodyChunks).toString() || '{}') : {};
+      } catch { /* 不正なJSONは空ボディ扱い */ }
 
       if (req.method === 'POST' && url.pathname === '/kabusapi/token') {
         return send(200, { ResultCode: 0, Token: 'mock-token-' + Date.now() });
