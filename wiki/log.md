@@ -25,6 +25,14 @@ Parse recent entries: `grep "^## \[" wiki/log.md | head -10`
 
 ---
 
+## [2026-07-12] verified-loop | make test green
+- Type: loop-memory
+- Location: wiki/questions/Loop: make test green.md (address c-000004)
+- Goal: `make test` exits 0 (command-checkable, no rubric)
+- Result: PASS in 1 iteration (cap was 5). No code change needed; suite already green at base e1b18d5.
+- Verified by: independent loop-verifier context (re-ran `make test` exit 0; audited git diff vs base, no check-gaming)
+- Note: first real verified-loop run against this vault, filed as durable memory per the skill's step 6.
+
 ## [2026-07-09] release | v1.7.0 (verified-loop skill)
 - Type: release
 - Locations (modified): `.claude-plugin/plugin.json` + `.claude-plugin/marketplace.json` (1.6.0 to 1.7.0, description mentions verified-loop), `CHANGELOG.md` (new `[1.7.0]` entry), `README.md` (11 to 12 skills, skills table row, directory tree)

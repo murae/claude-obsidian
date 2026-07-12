@@ -1,7 +1,7 @@
 ---
 type: meta
 title: "Hot Cache"
-updated: 2026-07-09T05:30:00
+updated: 2026-07-12T10:57:00
 tags:
   - meta
   - hot-cache
@@ -20,6 +20,8 @@ Navigation: [[index]] | [[log]] | [[overview]]
 
 ## Last Updated
 
+2026-07-12: First real **verified-loop** run against this vault (worked example). Goal `make test` exits 0. Result PASS in 1 iteration (cap 5); suite already green at base e1b18d5 so no code change. Independent `loop-verifier` context re-ran `make test` (exit 0) and audited `git diff` vs base (no check-gaming). Filed durable memory at `wiki/questions/Loop: make test green.md` (address c-000004) per the skill's step 6. Demonstrates doer-does-not-judge, honest reporting, and wiki-as-loop-memory.
+
 2026-07-09: Shipped the **loop-engineering** distillation. A machine-translated "loops with Fable 5" marketing article was fact-checked (groundwork workflow) and split into a durable pattern plus an operational skill. New: `wiki/concepts/Loop Engineering.md` (address c-000003, honestly sourced), the `verified-loop` skill (`skills/verified-loop/SKILL.md` + `references/loop.md`), the independent `agents/loop-verifier.md` (read + Bash only), and `commands/verified-loop.md`. The skill implements: verifiable goal (a command returns pass/fail), doer does not judge (dispatch loop-verifier in an independent context), persistent memory (Tried / Verified facts / Open in a `wiki/questions/Loop: <goal>.md` page), and honest failure (declare UNMET at the cap, never fake a pass).
 
 ## Key Recent Facts
@@ -29,8 +31,8 @@ Navigation: [[index]] | [[log]] | [[overview]]
 
 ## Recent Changes
 
-- Created: [[Loop Engineering]] (concept), verified-loop skill, loop-verifier agent, verified-loop command
-- Updated: CLAUDE.md Plugin Skills table, wiki router Operations table + footer skip list, index.md (Total pages 34 to 35), concepts/_index.md (new Agent Engineering section), .raw/.manifest.json address_map
+- Created: [[Loop: make test green]] (verified-loop run memory, address c-000004); earlier this cycle [[Loop Engineering]] (concept), verified-loop skill, loop-verifier agent, verified-loop command
+- Updated: index.md (Questions entry, Total pages 35 to 36), log.md, .raw/.manifest.json address_map; earlier CLAUDE.md Plugin Skills table, wiki router Operations table + footer skip list
 
 ## Plugin State
 
@@ -38,7 +40,7 @@ Navigation: [[index]] | [[log]] | [[overview]]
 - **Skills**: 12 (wiki, wiki-ingest, wiki-query, wiki-lint, wiki-fold, save, autoresearch, canvas, defuddle, obsidian-bases, obsidian-markdown, verified-loop)
 - **Agents**: 3 (wiki-ingest, wiki-lint, loop-verifier)
 - **Scripts**: `allocate-address.sh`, `tiling-check.py`, `boundary-score.py` (opt-in). verified-loop ships NO scripts by design.
-- **DragonScale**: all four mechanisms shipped, opt-in. Address counter at 4 (c-000003 assigned to Loop Engineering).
+- **DragonScale**: all four mechanisms shipped, opt-in. Address counter at 5 (c-000003 = Loop Engineering, c-000004 = Loop: make test green).
 - **Hooks**: 4 (SessionStart, PostCompact, PostToolUse auto-commit on Write|Edit, Stop).
 
 ## Style Preferences
@@ -51,4 +53,4 @@ Navigation: [[index]] | [[log]] | [[overview]]
 
 - Work is on branch `claude/fable-5-loop-engineering-h6at8u`, draft PR #2 (open, mergeable-clean, no CI configured, no review comments). Session is subscribed to PR activity with a ~1h self check-in loop.
 - v1.7.0 release bookkeeping done this cycle: plugin.json + marketplace.json to 1.7.0, CHANGELOG [1.7.0], docs/releases/v1.7.0.md, README (12 skills, skills table, tree). No git tag created; user controls tag + push timing.
-- Remaining optional follow-up: a worked end-to-end example loop.
+- Worked end-to-end example loop: DONE (see [[Loop: make test green]]). No open follow-ups.
