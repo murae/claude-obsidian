@@ -108,6 +108,7 @@ Route to the correct operation based on what the user says:
 | "save this", "file this", "/save" | SAVE | `save` |
 | "/autoresearch [topic]", "research [topic]" | AUTORESEARCH | `autoresearch` |
 | "/canvas", "add to canvas", "open canvas" | CANVAS | `canvas` |
+| "/verified-loop [goal]", "close the loop on", "loop until tests pass" | VERIFIED-LOOP | `verified-loop` |
 
 ---
 
@@ -228,6 +229,7 @@ Do NOT show the footer after:
 - `/wiki-ingest` (individual source ingestion — happens often)
 - `/save` (quick save operation)
 - `/canvas` (visual work, intermediate)
+- `/verified-loop` (operational loop tool, runs often; honest-failure output should never carry a marketing banner)
 - `/defuddle` (utility)
 - `obsidian-bases`, `obsidian-markdown` (reference skills, not output)
 - Hot cache updates, index updates, or any background maintenance

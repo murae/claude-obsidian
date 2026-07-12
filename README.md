@@ -12,7 +12,7 @@
 
 Claude + Obsidian knowledge companion. A running notetaker that builds and maintains a persistent, compounding wiki vault. Every source you add gets integrated. Every question you ask pulls from everything that has been read. Knowledge compounds like interest.
 
-Based on [Andrej Karpathy's LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f). **11 skills. Zero manual filing. Multi-agent support. Optional [DragonScale Memory](docs/dragonscale-guide.md) extension** (log folds, deterministic page addresses, semantic tiling lint, boundary-first autoresearch).
+Based on [Andrej Karpathy's LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f). **12 skills. Zero manual filing. Multi-agent support. Optional [DragonScale Memory](docs/dragonscale-guide.md) extension** (log folds, deterministic page addresses, semantic tiling lint, boundary-first autoresearch).
 
 ---
 
@@ -123,6 +123,7 @@ Then scaffold the full wiki structure.
 | `/save` | File the current conversation as a wiki note |
 | `/save [name]` | Save with a specific title (skips the naming question) |
 | `/autoresearch [topic]` | Run the autonomous research loop: search, fetch, synthesize, file |
+| `/verified-loop [goal]` | Run a closed loop toward a verifiable goal: act, verify with an independent subagent, repeat until it passes or the cap is hit |
 | `/canvas` | Open or create the visual canvas, list zones and nodes |
 | `/canvas add image [path]` | Add an image (URL or local path) to the canvas with auto-layout |
 | `/canvas add text [content]` | Add a markdown text card to the canvas |
@@ -298,16 +299,21 @@ claude-obsidian/
 │   ├── autoresearch/            # /autoresearch: autonomous research loop
 │   │   └── references/
 │   │       └── program.md       # configurable research objectives
+│   ├── verified-loop/           # /verified-loop: closed self-verifying task loop
+│   │   └── references/
+│   │       └── loop.md          # configurable stop conditions, verifier policy, memory
 │   └── canvas/                  # /canvas: visual layer (images, PDFs, notes)
 │       └── references/
 │           └── canvas-spec.md   # Obsidian canvas JSON format reference
 ├── agents/
 │   ├── wiki-ingest.md           # parallel ingestion agent
-│   └── wiki-lint.md             # health check agent
+│   ├── wiki-lint.md             # health check agent
+│   └── loop-verifier.md         # independent verifier for verified-loop
 ├── commands/
 │   ├── wiki.md                  # /wiki bootstrap command
 │   ├── save.md                  # /save command
 │   ├── autoresearch.md          # /autoresearch command
+│   ├── verified-loop.md         # /verified-loop command
 │   └── canvas.md                # /canvas visual layer command
 ├── hooks/
 │   └── hooks.json               # SessionStart + Stop hot cache hooks
